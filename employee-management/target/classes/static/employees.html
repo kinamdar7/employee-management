@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Employee Management</title>
+
+<style>
+body {
+	margin: 0;
+	font-family: Arial, sans-serif;
+	background: linear-gradient(120deg, #89f7fe, #66a6ff);
+	min-height: 100vh;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.container {
+	background: white;
+	width: 40%;
+	max-width: 40rem;
+	padding: 2.5rem;
+	border-radius: 0.6rem;
+	box-shadow: 0 0.6rem 1.5rem rgba(0, 0, 0, 0.2);
+}
+
+h2 {
+	text-align: center;
+	margin-bottom: 1rem;
+}
+
+.tabs {
+	display: flex;
+	justify-content: center;
+	margin-bottom: 1rem;
+	flex-wrap: wrap;
+}
+
+.tab {
+	padding: 0.5rem 1rem;
+	cursor: pointer;
+	background: #dee2e6;
+	border-radius: 0.4rem 0.4rem 0 0;
+	margin: 0.2rem;
+	font-size: 0.85rem;
+}
+
+.tab.active {
+	background: #007bff;
+	color: white;
+}
+
+.tab-content {
+	display: none;
+}
+
+.tab-content.active {
+	display: block;
+}
+
+.form-group {
+	display: flex;
+	flex-direction: column;
+	margin-bottom: 0.7rem;
+}
+
+input, textarea {
+	width: 100%;
+	padding: 0.6rem;
+	border-radius: 0.4rem;
+	border: 1px solid #ccc;
+	font-size: 0.85rem;
+}
+
+button {
+	padding: 0.6rem;
+	border: none;
+	border-radius: 0.4rem;
+	cursor: pointer;
+	font-size: 0.85rem;
+	width: 100%;
+}
+
+.btn-create {
+	background: #28a745;
+	color: white;
+	width: 25%;
+	display: block; /* make it block to center */
+	margin: 0.5rem auto; /* center horizontally with margin */
+}
+
+.btn-search {
+	background: #17a2b8;
+	color: white;
+	width: 25%; /* shrink width to fit content */
+	display: block; /* make it block to center */
+	margin: 0.5rem auto; /* center horizontally with margin */
+}
+
+.btn-bulk {
+	background: #6610f2;
+	color: white;
+	width: 25%; /* shrink width to fit content */
+	display: block; /* make it block to center */
+	margin: 0.5rem auto; /* center horizontally with margin */
+}
+
+.btn-load {
+	background: #007bff;
+	color: white;
+	margin-bottom: 0.5rem;
+	width: 50%; /* shrink width to fit content */
+	display: block; /* make it block to center */
+	margin: 0.5rem auto; /* center horizontally with margin */
+}
+
+.btn-hide {
+	background: #6c757d;
+	color: white;
+	width: 50%; /* shrink width to fit content */
+	display: block; /* make it block to center */
+	margin: 0.5rem auto; /* center horizontally with margin */
+}
+
+.action-buttons {
+	display: flex;
+	gap: 5px; /* space between buttons */
+	flex-wrap: nowrap; /* ensures buttons stay in one line */
+}
+
+.btn-edit, .btn-delete {
+	white-space: nowrap; /* prevents text from wrapping */
+}
+
+.btn-edit {
+	background: #ffc107;
+}
+
+.btn-delete {
+	background: #dc3545;
+	color: white;
+}
+
+.btn-update {
+	background: #ffc107; /* initial color */
+	color: white;
+	border: none;
+	border-radius: 0.4rem;
+	padding: 0.6rem 1rem;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.btn-update:hover {
+	background: #28a745; /* green on hover */
+}
+
+.btn-update:active {
+	background: #28a745; /* stay green when clicked */
+}
+
+.btn-cancel {
+	background: #6c757d; /* initial color */
+	color: white;
+	border: none;
+	border-radius: 0.4rem;
+	padding: 0.6rem 1rem;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.btn-cancel:hover {
+	background: #5a6268; /* gray on hover */
+}
+
+.btn-cancel:active {
+	background: #495057; /* darker gray when clicked */
+}
+
+.table-wrapper {
+	max-height: 18rem;
+	overflow-x: auto;
+	overflow-y: auto;
+	margin-top: 0.5rem;
+	display: none; /* hide initially */
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.75rem;
+	min-width: 35rem;
+}
+
+th {
+	background: #343a40;
+	color: white;
+	padding: 0.5rem;
+}
+
+td {
+	padding: 0.5rem;
+	border-bottom: 1px solid #ddd;
+	text-align: center;
+}
+
+.btn-edit, .btn-delete {
+	display: inline-block;
+	width: 48%;
+	margin: 1% 1%;
+}
+
+.modal {
+	display: none;
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0, 0, 0, 0.5);
+	justify-content: center;
+	align-items: center;
+}
+
+.modal-content {
+	background: white;
+	padding: 3rem;
+	border-radius: 0.5rem;
+	width: 30%;
+}
+</style>
+</head>
+
+<body>
+
+	<div class="container">
+		<h2>Employee Management</h2>
+
+		<div class="tabs">
+			<div class="tab active" onclick="openTab('createTab')">Create</div>
+			<div class="tab" onclick="openTab('searchTab')">Search</div>
+			<div class="tab" onclick="openTab('bulkTab')">Bulk</div>
+			<div class="tab" onclick="openTab('listTab')">Employees</div>
+		</div>
+
+		<!-- CREATE -->
+		<div id="createTab" class="tab-content active">
+			<div class="form-group">
+				<input id="name" placeholder="Name">
+			</div>
+			<div class="form-group">
+				<input id="department" placeholder="Department">
+			</div>
+			<div class="form-group">
+				<input id="salary" type="number" placeholder="Salary">
+			</div>
+			<button class="btn-create" onclick="createEmployee()">Create
+				Employee</button>
+		</div>
+
+		<!-- SEARCH -->
+		<div id="searchTab" class="tab-content">
+			<div class="form-group">
+				<input id="searchId" placeholder="Employee ID">
+			</div>
+			<button class="btn-search" onclick="searchEmployee()">Search</button>
+		</div>
+
+		<!-- BULK -->
+		<div id="bulkTab" class="tab-content">
+			<textarea id="bulkData" rows="8"
+				placeholder='[{"name":"John","department":"IT","salary":50000}]'></textarea>
+			<br> <br>
+			<button class="btn-bulk" onclick="bulkCreate()">Add Bulk
+				Employees</button>
+		</div>
+
+		<!-- LIST -->
+		<div id="listTab" class="tab-content">
+			<button class="btn-load" onclick="loadEmployees()">Load
+				Employees</button>
+			<button class="btn-hide" onclick="clearTable()">Hide List</button>
+
+			<div class="table-wrapper" id="tableWrapper">
+				<table>
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>Name</th>
+							<th>Dept</th>
+							<th>Salary</th>
+							<th>Created</th>
+							<th>Updated</th>
+							<th>Action</th>
+						</tr>
+					</thead>
+					<tbody id="empTable"></tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+
+	<!-- EDIT MODAL -->
+	<div class="modal" id="editModal">
+		<div class="modal-content">
+			<h3>Update Employee</h3>
+			<div class="form-group">
+				<input id="editName" placeholder="Name">
+			</div>
+			<div class="form-group">
+				<input id="editDept" placeholder="Department">
+			</div>
+			<div class="form-group">
+				<input id="editSalary" type="number" placeholder="Salary">
+			</div>
+			<div style="display: flex; gap: 1rem; margin-top: 1rem;">
+				<button class="btn-update" onclick="updateEmployee()">Update</button>
+				<button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+			</div>
+		</div>
+
+	</div>
+
+	<script>
+let editEmployeeId = null;
+
+function openTab(id){
+	document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+	document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+	event.target.classList.add('active');
+	document.getElementById(id).classList.add('active');
+}
+
+function createEmployee(){
+    const nameVal = document.getElementById("name").value.trim();
+    const deptVal = document.getElementById("department").value.trim();
+    const salaryVal = document.getElementById("salary").value;
+
+    if(!nameVal || !deptVal || !salaryVal){
+        alert("All fields are required!");
+        return;
+    }
+
+    fetch("/employee", {
+        method: "POST",
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+            name: nameVal,
+            department: deptVal,
+            salary: Number(salaryVal)
+        })
+    }).then(() => {
+        alert("Saved");
+        document.getElementById("name").value = "";
+        document.getElementById("department").value = "";
+        document.getElementById("salary").value = "";
+        loadEmployees(); // refresh table
+    });
+}
+
+function updateEmployee(){
+    if(!editEmployeeId) return;
+
+    const nameVal = document.getElementById("editName").value.trim();
+    const deptVal = document.getElementById("editDept").value.trim();
+    const salaryVal = document.getElementById("editSalary").value;
+
+    if(!nameVal || !deptVal || !salaryVal){
+        alert("All fields are required!");
+        return;
+    }
+
+    fetch(`/employee/update/${editEmployeeId}`, {
+        method: "PUT", // RESTful update
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+            name: nameVal,
+            department: deptVal,
+            salary: Number(salaryVal)
+        })
+    }).then(() => {
+        closeEditModal();
+        loadEmployees(); // refresh table
+    });
+}
+
+
+function bulkCreate(){
+	fetch("/employee/bulk",{
+		method:"POST",
+		headers:{'Content-Type':'application/json'},
+		body:bulkData.value
+	}).then(()=>alert("Bulk Added"));
+}
+
+function searchEmployee(){
+	fetch("/employee/get/"+searchId.value)
+	.then(r=>r.json()).then(e=>renderTable([e]));
+}
+
+function loadEmployees(){
+	fetch("/employee")
+	.then(r=>r.json())
+	.then(data=>{
+		renderTable(data);
+		document.getElementById("tableWrapper").style.display = "block"; // show table
+	});
+}
+
+function clearTable(){ 
+	empTable.innerHTML=""; 
+	document.getElementById("tableWrapper").style.display = "none"; // hide table
+}
+
+function renderTable(data){
+    // Sort: updatedDate descending first, then createdDate descending
+    data.sort((a, b) => {
+        const dateA = a.updatedDate ? new Date(a.updatedDate) : new Date(a.createdDate);
+        const dateB = b.updatedDate ? new Date(b.updatedDate) : new Date(b.createdDate);
+        return dateB - dateA; // latest first
+    });
+
+    empTable.innerHTML = "";
+    data.forEach(e => {
+        empTable.innerHTML += `
+        <tr>
+            <td>${e.employeeID}</td>
+            <td>${e.name}</td>
+            <td>${e.department}</td>
+            <td>${e.salary}</td>
+            <td>${e.createdDate||"-"}</td>
+            <td>${e.updatedDate||"-"}</td>
+            <td class="action-buttons">
+                <button class="btn-edit" onclick="openEditModal('${e.employeeID}','${e.name}','${e.department}','${e.salary}')">Edit</button>
+                <button class="btn-delete" onclick="deleteEmployee('${e.employeeID}')">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+
+function openEditModal(id, name, dept, salary){
+	editEmployeeId = id;
+	document.getElementById("editName").value = name;
+	document.getElementById("editDept").value = dept;
+	document.getElementById("editSalary").value = salary;
+	document.getElementById("editModal").style.display = "flex";
+}
+
+function closeEditModal(){
+	document.getElementById("editModal").style.display = "none";
+	editEmployeeId = null;
+}
+
+
+
+function deleteEmployee(id){
+	fetch(`/employee/delete/${id}`, {method:"DELETE"})
+	.then(()=> loadEmployees());
+}
+</script>
+
+</body>
+</html>
